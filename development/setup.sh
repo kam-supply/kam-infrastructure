@@ -2,16 +2,33 @@
 set -euo pipefail
 cd /home/frappe/frappe-bench
 
-# apps.txt : frappe et erpnext, puis toute app presente dans apps/ (nexus_theme, kam_lab, ...)
+apps_allowlist=/opt/development/approved-apps.txt
+if [ ! -f "$apps_allowlist" ]; then
+  echo "Liste des applications autorisees absente : $apps_allowlist" >&2
+  exit 1
+fi
+
+# apps.txt contains the core apps and only explicitly approved optional apps.
 {
   printf 'frappe\nerpnext\n'
-  for d in apps/*/; do
-    n=$(basename "$d")
-    case "$n" in frappe|erpnext) continue ;; esac
-    if [ -f "$d/pyproject.toml" ]; then
-      printf '%s\n' "$n"
+  while IFS= read -r app || [ -n "$app" ]; do
+    app=${app%$'\r'}
+    case "$app" in ''|\#*) continue ;; esac
+    case "$app" in
+      *[!a-zA-Z0-9_]*)
+        echo "Nom d'application invalide dans $apps_allowlist : $app" >&2
+        exit 1
+        ;;
+    esac
+    case "$app" in frappe|erpnext) continue ;; esac
+    if [ -d "apps/$app" ]; then
+      if [ ! -f "apps/$app/pyproject.toml" ]; then
+        echo "Application autorisee sans pyproject.toml : apps/$app" >&2
+        exit 1
+      fi
+      printf '%s\n' "$app"
     fi
-  done
+  done < "$apps_allowlist"
 } > sites/apps.txt
 
 ln -sfn /home/frappe/frappe-bench/assets sites/assets

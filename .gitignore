@@ -3,9 +3,15 @@ development/apps/*
 
 # Secrets et donnees locales
 .env
+.env.*
+!.env.example
+*.pem
+*.key
 site_config.json
 *.sql.gz
-*backup*
+*.dump
+*.bak
+backups/
 
 # Archives
 *.rar

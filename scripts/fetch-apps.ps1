@@ -9,7 +9,14 @@ foreach ($app in $lock.apps.PSObject.Properties) {
   $name = $app.Name
   $cfg = $app.Value
   $path = Join-Path $dest $name
-  if (Test-Path (Join-Path $path '.git')) { Write-Host ($name + ' : deja present, ignore'); continue }
+  if (Test-Path (Join-Path $path '.git')) {
+  $head = (git -C $path rev-parse HEAD).Trim()
+  if ($head -ne $cfg.commit) {
+    throw "$name : commit $head different du verrou $($cfg.commit). Supprimez development/apps/$name puis relancez."
+  }
+  Write-Host "$name : deja present et conforme"
+  continue
+}
   if ($cfg.type -eq 'tag') {
     git -c core.autocrlf=false clone --depth 1 --branch $cfg.ref $cfg.repo $path
   } else {

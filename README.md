@@ -12,6 +12,7 @@ Environnements, versions épinglées et procédures de la plateforme KAM (ERPNex
 | `pwd.yml` | Instance de démonstration (http://localhost:8080), mots de passe fictifs |
 | `dev.ps1` | Commandes du quotidien : `start`, `stop`, `status`, `logs`, `shell`, `build`, `migrate`, `restart`, `watch` |
 | `development/setup.sh` | Initialisation du site dans le conteneur |
+| `development/approved-apps.txt` | Liste d'autorisation des applications optionnelles |
 | `.env.example` | Variables fictives à copier vers `.env` (non versionné) |
 | `versions.lock.json` | Versions épinglées : source de vérité |
 | `scripts/fetch-apps.ps1` | Télécharge `frappe`, `erpnext` et `nexus_theme` aux versions verrouillées |
@@ -73,7 +74,7 @@ Le mode développeur est activé. Ne pas utiliser `bench update` pour changer le
 
 ### Ajouter une application
 
-Placer l'application dans `development/apps/<nom>` (avec un `pyproject.toml`) : `development/setup.sh` l'ajoute à `sites/apps.txt` au démarrage. Ajouter aussi son chemin à `PYTHONPATH` dans `compose.dev.yml` (`nexus_theme` et `kam_lab` y figurent déjà), relancer `./dev.ps1 start`, puis installer l'application sur le site et migrer. Exemple détaillé : `docs/integration-nexus-theme.md`.
+Placer l'application dans `development/apps/<nom>` (avec un `pyproject.toml`), puis ajouter son nom à `development/approved-apps.txt`. Au démarrage, `development/setup.sh` ne retient que ces applications autorisées qui sont effectivement présentes. Le chemin Python de chaque application autorisée est ajouté automatiquement; il n'est pas nécessaire de modifier `compose.dev.yml`. Relancer `./dev.ps1 start`, puis installer l'application sur le site et migrer. Exemple détaillé : `docs/integration-nexus-theme.md`.
 
 ## Commandes utiles
 

@@ -1,0 +1,3 @@
+# Optional apps permitted in the development environment.
+nexus_theme
+kam_lab

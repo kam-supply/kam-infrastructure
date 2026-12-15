@@ -11,7 +11,7 @@ x-app: &app
     FRAPPE_REDIS_CACHE: redis://redis-cache:6379
     FRAPPE_REDIS_QUEUE: redis://redis-queue:6379
     PYTHONDONTWRITEBYTECODE: "1"
-    PYTHONPATH: /home/frappe/frappe-bench/apps/nexus_theme
+    PYTHONPATH: /opt/development/pythonpath
   volumes:
     - type: bind
       source: ./development/apps
@@ -19,6 +19,8 @@ x-app: &app
       bind:
         create_host_path: false
     - ./development/setup.sh:/opt/development/setup.sh:ro
+    - ./development/approved-apps.txt:/opt/development/approved-apps.txt:ro
+    - ./development/pythonpath/sitecustomize.py:/opt/development/pythonpath/sitecustomize.py:ro
     - sites:/home/frappe/frappe-bench/sites
     - logs:/home/frappe/frappe-bench/logs
     - assets:/home/frappe/frappe-bench/assets
