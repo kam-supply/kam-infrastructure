@@ -1,0 +1,19 @@
+{
+  "folders": [
+    { "name": "Configuration Docker", "path": "." },
+    { "name": "ERPNext — code source", "path": "development/apps/erpnext" },
+    { "name": "Frappe — code source", "path": "development/apps/frappe" }
+  ],
+  "settings": {
+    "files.eol": "\n",
+    "files.watcherExclude": {
+      "**/node_modules/**": true,
+      "**/public/dist/**": true,
+      "**/__pycache__/**": true
+    },
+    "search.exclude": {
+      "**/node_modules": true,
+      "**/public/dist": true
+    }
+  }
+}

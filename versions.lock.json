@@ -1,0 +1,10 @@
+{
+  "image": "frappe/erpnext:v16.54.0",
+  "mariadb": "11.8",
+  "redis": "6.2-alpine",
+  "apps": {
+    "frappe":      { "repo": "https://github.com/frappe/frappe.git",         "ref": "v16.55.2",   "type": "tag",    "commit": "3d1284c5fdb52207a516a49bbf2fd186cb43b3ab" },
+    "erpnext":     { "repo": "https://github.com/frappe/erpnext.git",        "ref": "v16.54.0",   "type": "tag",    "commit": "495380b59c8701629f25089bd3807e6ddf7f26c6" },
+    "nexus_theme": { "repo": "https://github.com/abbas0444/nexus_theme.git", "ref": "version-16", "type": "branch", "commit": "5e6615bf759b8cae80fb52c6e4249eeb45133940" }
+  }
+}

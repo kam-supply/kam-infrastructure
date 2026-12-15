@@ -1,0 +1,16 @@
+development/apps/*
+!development/apps/.gitkeep
+
+# Secrets et donnees locales
+.env
+site_config.json
+*.sql.gz
+*backup*
+
+# Archives
+*.rar
+*.zip
+
+# Caches
+node_modules/
+__pycache__/

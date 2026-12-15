@@ -1,0 +1,138 @@
+# Instance de developpement independante de pwd.yml.
+name: erpnext-dev
+
+x-app: &app
+  image: frappe/erpnext:v16.54.0
+  # setup.sh cree le lien assets une seule fois, avant les services concurrents.
+  entrypoint: []
+  working_dir: /home/frappe/frappe-bench
+  environment:
+    FRAPPE_SITE: development.localhost
+    FRAPPE_REDIS_CACHE: redis://redis-cache:6379
+    FRAPPE_REDIS_QUEUE: redis://redis-queue:6379
+    PYTHONDONTWRITEBYTECODE: "1"
+    PYTHONPATH: /home/frappe/frappe-bench/apps/nexus_theme
+  volumes:
+    - type: bind
+      source: ./development/apps
+      target: /home/frappe/frappe-bench/apps
+      bind:
+        create_host_path: false
+    - ./development/setup.sh:/opt/development/setup.sh:ro
+    - sites:/home/frappe/frappe-bench/sites
+    - logs:/home/frappe/frappe-bench/logs
+    - assets:/home/frappe/frappe-bench/assets
+    - frappe-node:/home/frappe/frappe-bench/apps/frappe/node_modules
+    - erpnext-node:/home/frappe/frappe-bench/apps/erpnext/node_modules
+    - banking-node:/home/frappe/frappe-bench/apps/erpnext/banking/node_modules
+    - frappe-dist:/home/frappe/frappe-bench/apps/frappe/frappe/public/dist
+    - erpnext-dist:/home/frappe/frappe-bench/apps/erpnext/erpnext/public/dist
+
+x-ready: &ready
+  setup:
+    condition: service_completed_successfully
+
+services:
+  db:
+    image: mariadb:11.8
+    environment:
+      MARIADB_ROOT_PASSWORD: dev-admin
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --skip-character-set-client-handshake
+      - --innodb-snapshot-isolation=OFF
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  redis-cache:
+    image: redis:6.2-alpine
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis-queue:
+    image: redis:6.2-alpine
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Docker copie les dependances Linux de l'image dans ces volumes avant
+  # que les sources Windows soient montees par les autres services.
+  dependencies:
+    image: frappe/erpnext:v16.54.0
+    entrypoint: ["/bin/true"]
+    volumes:
+      - frappe-node:/home/frappe/frappe-bench/apps/frappe/node_modules
+      - erpnext-node:/home/frappe/frappe-bench/apps/erpnext/node_modules
+      - banking-node:/home/frappe/frappe-bench/apps/erpnext/banking/node_modules
+      - frappe-dist:/home/frappe/frappe-bench/apps/frappe/frappe/public/dist
+      - erpnext-dist:/home/frappe/frappe-bench/apps/erpnext/erpnext/public/dist
+
+  setup:
+    <<: *app
+    command: [bash, /opt/development/setup.sh]
+    depends_on:
+      dependencies:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+      redis-cache:
+        condition: service_healthy
+      redis-queue:
+        condition: service_healthy
+
+  backend:
+    <<: *app
+    # Sous Windows, utiliser dev.ps1 restart apres une modification Python.
+    command: [bench, --site, development.localhost, serve, --port, "8000", --noreload]
+    ports:
+      - "127.0.0.1:8081:8000"
+    depends_on: *ready
+
+  websocket:
+    <<: *app
+    command: [node, apps/frappe/socketio.js]
+    ports:
+      - "127.0.0.1:9001:9001"
+    depends_on: *ready
+
+  worker:
+    <<: *app
+    command: [bench, worker, --queue, "long,default,short"]
+    depends_on: *ready
+
+  scheduler:
+    <<: *app
+    command: [bench, schedule]
+    depends_on: *ready
+
+  watch:
+    <<: *app
+    profiles: [watch]
+    command: [bench, watch]
+    depends_on: *ready
+
+volumes:
+  db-data:
+  redis-data:
+  sites:
+  logs:
+  assets:
+  frappe-node:
+  erpnext-node:
+  banking-node:
+  frappe-dist:
+  erpnext-dist:
