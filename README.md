@@ -25,7 +25,7 @@ Environnements, versions épinglées et procédures de la plateforme KAM (ERPNex
 Prérequis : Docker Desktop démarré (conteneurs Linux), Git pour Windows, PowerShell. Il n'est pas nécessaire d'installer Python, Node ou MariaDB sur Windows.
 
 ```powershell
-git clone https://github.com/<ORG>/kam-infrastructure.git
+git clone https://github.com/kam-supply/kam-infrastructure.git
 Set-Location kam-infrastructure
 Copy-Item .env.example .env       # valeurs fictives de développement
 ./scripts/fetch-apps.ps1          # télécharge frappe, erpnext, nexus_theme aux versions de versions.lock.json
