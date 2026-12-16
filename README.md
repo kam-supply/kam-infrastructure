@@ -98,4 +98,4 @@ git -C development/apps/frappe status --short
 
 Voir `CONTRIBUTING.md` pour le workflow complet.
 
-Configuration : `compose.dev.yml`. Initialisation : `development/setup.sh`. Documentation officielle de référence : <https://github.com/frappe/frappe_docker/blob/main/docs/05-development/04-alternate-setup.md>. 
+Configuration : `compose.dev.yml`. Initialisation : `development/setup.sh`. Documentation officielle de référence : <https://github.com/frappe/frappe_docker/blob/main/docs/05-development/04-alternate-setup.md>
