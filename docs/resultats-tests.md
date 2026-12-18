@@ -14,3 +14,5 @@
 | T7 | Montée de version cohérente | | | ERREUR puis « Versions coherentes. » | | | | |
 | T8 | Fuite de secret fictive | | | Secret retrouvé dans l'historique | | | | |
 | T9 | App `kam_lab` installée | | | `kam_lab` dans la liste des apps du site | | | | |
+
+T6 test en cours
