@@ -1,5 +1,5 @@
 {
-  "image": "frappe/erpnext:v16.54.0",
+  "image": "frappe/erpnext:v0.0.0-test",
   "mariadb": "11.8",
   "redis": "6.2-alpine",
   "apps": {

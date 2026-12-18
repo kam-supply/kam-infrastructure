@@ -2,7 +2,7 @@
 name: erpnext-dev
 
 x-app: &app
-  image: frappe/erpnext:v16.54.0
+  image: frappe/erpnext:v0.0.0-test
   # setup.sh cree le lien assets une seule fois, avant les services concurrents.
   entrypoint: []
   working_dir: /home/frappe/frappe-bench
@@ -74,7 +74,7 @@ services:
   # Docker copie les dependances Linux de l'image dans ces volumes avant
   # que les sources Windows soient montees par les autres services.
   dependencies:
-    image: frappe/erpnext:v16.54.0
+    image: frappe/erpnext:v0.0.0-test
     entrypoint: ["/bin/true"]
     volumes:
       - frappe-node:/home/frappe/frappe-bench/apps/frappe/node_modules
